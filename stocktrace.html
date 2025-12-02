@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockTrace - Livestock Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #059669;
+      --primary-light: #10b981;
+      --primary-dark: #047857;
+      --accent: #0ea5e9;
+      --accent-light: #38bdf8;
+      --warning: #f59e0b;
+      --warning-light: #fbbf24;
+      --error: #ef4444;
+      --error-light: #f87171;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(0.95); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--gray-800);
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 50%, #fef3c7 100%);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
+      border-right: 1px solid var(--gray-200);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .logo-section {
+      padding: 24px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .logo-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(5, 150, 105, 0.15), 0 0 40px rgba(5, 150, 105, 0.1);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .logo-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-900);
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text span {
+      font-size: 12px;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    /* Navigation */
+    nav {
+      flex: 1;
+      padding: 20px 16px;
+    }
+
+    .nav-item {
+      width: 100%;
+      padding: 14px 18px;
+      margin-bottom: 6px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--gray-600);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--gray-50);
+      transform: translateX(4px);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(5, 150, 105, 0.08) 0%, rgba(5, 150, 105, 0.04) 100%);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 24px;
+      border-radius: 0 4px 4px 0;
+      background: var(--primary);
+    }
+
+    .nav-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item.active .nav-icon {
+      background: rgba(5, 150, 105, 0.12);
+    }
+
+    /* User Card */
+    .user-section {
+      padding: 20px;
+      border-top: 1px solid var(--gray-100);
+    }
+
+    .user-card {
+      padding: 16px;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .user-card:hover {
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .user-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.15);
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .user-role {
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      height: 80px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-title h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gray-900);
+      letter-spacing: -0.5px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .glow-badge {
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(5, 150, 105, 0.1);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 0 12px rgba(5, 150, 105, 0.12);
+    }
+
+    .header-meta span {
+      font-size: 13px;
+      color: var(--gray-500);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Search Box */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      width: 300px;
+      transition: all 0.2s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--gray-700);
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .search-box kbd {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--gray-100);
+      font-size: 11px;
+      color: var(--gray-500);
+      font-family: inherit;
+    }
+
+    /* Notification Bell */
+    .notification-bell {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-600);
+      transition: all 0.2s ease;
+    }
+
+    .notification-bell:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+      transform: scale(1.05);
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+      animation: bounce 1s ease-in-out infinite;
+    }
+
+    /* Content Area */
+    .content {
+      flex: 1;
+      padding: 32px;
+      overflow: auto;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    /* Hero Stat Card */
+    .hero-stat-card {
+      padding: 24px;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      animation: slideIn 0.4s ease both;
+    }
+
+    .hero-stat-card:hover {
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+      transform: translateY(-4px);
+    }
+
+    .hero-stat-card:nth-child(1) { animation-delay: 0s; }
+    .hero-stat-card:nth-child(2) { animation-delay: 0.1s; }
+    .hero-stat-card:nth-child(3) { animation-delay: 0.2s; }
+    .hero-stat-card:nth-child(4) { animation-delay: 0.3s; }
+
+    .stat-glow {
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      opacity: 0.5;
+    }
+
+    .hero-stat-card:hover .stat-glow {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    .hero-stat-card:hover .stat-icon {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .stat-value {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-value .number {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--gray-900);
+      letter-spacing: -1px;
+    }
+
+    .stat-value .suffix {
+      font-size: 15px;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .stat-change {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-change.positive {
+      color: var(--primary);
+    }
+
+    .stat-change.neutral {
+      color: var(--gray-500);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 24px;
+    }
+
+    .left-column, .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Floating Card */
+    .floating-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+
+    .floating-card:hover {
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .card-content {
+      padding: 20px 24px;
+    }
+
+    /* Animated Button */
+    .animated-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .animated-btn:hover {
+      transform: translateX(4px);
+    }
+
+    /* Insight Row */
+    .insight-row {
+      padding: 16px 18px;
+      border-radius: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      margin-bottom: 12px;
+      animation: slideIn 0.3s ease both;
+    }
+
+    .insight-row:hover {
+      transform: translateX(4px);
+    }
+
+    .insight-row.high {
+      background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+      border: 1px solid rgba(252, 165, 165, 0.4);
+    }
+
+    .insight-row.high:hover {
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+    }
+
+    .insight-row.medium {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid rgba(252, 211, 77, 0.4);
+    }
+
+    .insight-row.medium:hover {
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+    }
+
+    .insight-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .insight-row.high .insight-dot {
+      background: var(--error);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .insight-row.medium .insight-dot {
+      background: var(--warning);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+    }
+
+    .insight-content {
+      flex: 1;
+    }
+
+    .insight-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .insight-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .insight-time {
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+
+    .insight-desc {
+      font-size: 13px;
+      color: var(--gray-600);
+      line-height: 1.5;
+    }
+
+    /* Paddock Row */
+    .paddock-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      animation: slideIn 0.3s ease both;
+    }
+
+    .paddock-row:hover {
+      background: var(--gray-50);
+    }
+
+    .paddock-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .paddock-dot.active {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      box-shadow: 0 0 8px rgba(5, 150, 105, 0.4);
+    }
+
+    .paddock-dot.inactive {
+      background: var(--gray-300);
+    }
+
+    .paddock-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+
+    .paddock-count {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gray-800);
+      width: 50px;
+      text-align: right;
+      transition: all 0.2s ease;
+    }
+
+    .paddock-row:hover .paddock-count {
+      transform: scale(1.1);
+    }
+
+    .progress-bar {
+      width: 80px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--gray-200);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .progress-fill.normal {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    }
+
+    .progress-fill.warning {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    }
+
+    .paddock-util {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .paddock-util.normal {
+      background: var(--gray-100);
+      color: var(--gray-600);
+    }
+
+    .paddock-util.warning {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+    }
+
+    /* Weather Row */
+    .weather-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      animation: slideIn 0.3s ease both;
+    }
+
+    .weather-row:hover {
+      background: var(--gray-50);
+    }
+
+    .weather-row.today {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 1px solid rgba(5, 150, 105, 0.2);
+      box-shadow: 0 0 20px rgba(5, 150, 105, 0.15);
+    }
+
+    .weather-day {
+      width: 50px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+
+    .weather-row.today .weather-day {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .weather-icon {
+      transition: all 0.3s ease;
+    }
+
+    .weather-row:hover .weather-icon {
+      transform: scale(1.2) rotate(10deg);
+    }
+
+    .weather-icon.sun { color: var(--warning); }
+    .weather-icon.cloud { color: var(--gray-500); }
+    .weather-icon.rain { color: var(--accent); }
+
+    .weather-high {
+      flex: 1;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--gray-800);
+    }
+
+    .weather-low {
+      color: var(--gray-500);
+      font-size: 14px;
+    }
+
+    .weather-rain {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .weather-rain.high {
+      color: var(--accent);
+      background: rgba(14, 165, 233, 0.1);
+    }
+
+    .weather-rain.low {
+      color: var(--gray-500);
+    }
+
+    /* Transaction Row */
+    .tx-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      animation: slideIn 0.3s ease both;
+    }
+
+    .tx-row:hover {
+      background: var(--gray-50);
+    }
+
+    .tx-type {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .tx-type.movement {
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--accent);
+    }
+
+    .tx-type.health {
+      background: rgba(5, 150, 105, 0.1);
+      color: var(--primary);
+    }
+
+    .tx-type.carbon {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--purple);
+    }
+
+    .tx-info {
+      flex: 1;
+    }
+
+    .tx-desc {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+
+    .tx-hash {
+      font-size: 11px;
+      color: var(--gray-500);
+      font-family: monospace;
+    }
+
+    .tx-status {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tx-status.confirmed {
+      color: var(--primary);
+    }
+
+    .tx-status.pending {
+      color: var(--warning);
+    }
+
+    .tx-pending-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--warning);
+      animation: pulse 1.5s ease-in-out infinite;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Page styles for other views */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gray-900);
+      letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+      color: var(--gray-500);
+      font-size: 15px;
+      margin-top: 8px;
+    }
+
+    /* Primary Button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(5, 150, 105, 0.15), 0 0 40px rgba(5, 150, 105, 0.1);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--gray-700);
+      border: 1px solid var(--gray-300);
+    }
+
+    .btn-outline:hover {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
+    }
+
+    /* Hidden pages */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        padding: 0 16px;
+      }
+
+      .search-box {
+        display: none;
+      }
+
+      .content {
+        padding: 16px;
+      }
+    }
+
+    /* SVG Icons */
+    .icon {
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo-section">
+        <div class="logo-wrapper">
+          <div class="logo-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" class="icon">
+              <ellipse cx="12" cy="10" rx="7" ry="5"/>
+              <path d="M5 10v6c0 2.2 3.1 4 7 4s7-1.8 7-4v-6"/>
+              <path d="M5 7l-2-3M19 7l2-3"/>
+              <circle cx="9" cy="9" r="1" fill="currentColor"/>
+              <circle cx="15" cy="9" r="1" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="logo-text">
+            <h1>StockTrace</h1>
+            <span>Livestock Management</span>
+          </div>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-item active" data-page="dashboard">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-page="paddocks">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+              <line x1="8" y1="2" x2="8" y2="18"/>
+              <line x1="16" y1="6" x2="16" y2="22"/>
+            </svg>
+          </div>
+          <span>Paddocks</span>
+        </button>
+
+        <button class="nav-item" data-page="livestock">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+              <ellipse cx="12" cy="10" rx="7" ry="5"/>
+              <path d="M5 10v6c0 2.2 3.1 4 7 4s7-1.8 7-4v-6"/>
+              <path d="M5 7l-2-3M19 7l2-3"/>
+              <circle cx="9" cy="9" r="1" fill="currentColor"/>
+              <circle cx="15" cy="9" r="1" fill="currentColor"/>
+            </svg>
+          </div>
+          <span>Livestock</span>
+        </button>
+
+        <button class="nav-item" data-page="marketplace">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+              <path d="M3 9l1-4h16l1 4"/>
+              <path d="M3 9v11a1 1 0 001 1h16a1 1 0 001-1V9"/>
+              <path d="M9 21V12h6v9"/>
+            </svg>
+          </div>
+          <span>Marketplace</span>
+        </button>
+
+        <button class="nav-item" data-page="blockchain">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+          </div>
+          <span>Blockchain</span>
+        </button>
+
+        <button class="nav-item" data-page="carbon">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </div>
+          <span>Carbon</span>
+        </button>
+
+        <button class="nav-item" data-page="ai">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+              <path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3z"/>
+            </svg>
+          </div>
+          <span>AI Insights</span>
+        </button>
+      </nav>
+
+      <div class="user-section">
+        <div class="user-card">
+          <div class="user-avatar">TW</div>
+          <div class="user-info">
+            <div class="user-name">Tom Wilson</div>
+            <div class="user-role">Farm Manager</div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" class="icon" style="color: var(--gray-400)">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header>
+        <div class="header-title">
+          <h1>Greenfield Station</h1>
+          <div class="header-meta">
+            <span class="glow-badge">NLIS Verified</span>
+            <span>PIC: 3VGRE456</span>
+            <span style="color: var(--gray-300);">&#8226;</span>
+            <span>2,000 ha &#8226; Regional Victoria</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" placeholder="Search livestock, paddocks...">
+            <kbd>&#8984;K</kbd>
+          </div>
+
+          <button class="notification-bell">
+            <svg width="20" height="20" viewBox="0 0 24 24" class="icon">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notification-badge">3</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+          <div style="max-width: 1400px;">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+              <div class="hero-stat-card">
+                <div class="stat-glow" style="background: radial-gradient(circle, rgba(5, 150, 105, 0.15) 0%, transparent 70%);"></div>
+                <div class="stat-header">
+                  <span class="stat-label">Total Livestock</span>
+                  <div class="stat-icon" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); box-shadow: 0 4px 14px rgba(5, 150, 105, 0.4);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+                      <ellipse cx="12" cy="10" rx="7" ry="5"/>
+                      <path d="M5 10v6c0 2.2 3.1 4 7 4s7-1.8 7-4v-6"/>
+                      <path d="M5 7l-2-3M19 7l2-3"/>
+                      <circle cx="9" cy="9" r="1" fill="currentColor"/>
+                      <circle cx="15" cy="9" r="1" fill="currentColor"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="stat-value">
+                  <span class="number">547</span>
+                  <span class="suffix"> head</span>
+                </div>
+                <div class="stat-change positive">
+                  <svg width="14" height="14" viewBox="0 0 24 24" class="icon" style="stroke-width: 2.5">
+                    <polyline points="18 15 12 9 6 15"/>
+                  </svg>
+                  +12 this week
+                </div>
+              </div>
+
+              <div class="hero-stat-card">
+                <div class="stat-glow" style="background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, transparent 70%);"></div>
+                <div class="stat-header">
+                  <span class="stat-label">AI Health Score</span>
+                  <div class="stat-icon" style="background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%); box-shadow: 0 4px 14px rgba(14, 165, 233, 0.4);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+                      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="stat-value">
+                  <span class="number">92</span>
+                  <span class="suffix">/100</span>
+                </div>
+                <div class="stat-change positive">
+                  <svg width="14" height="14" viewBox="0 0 24 24" class="icon" style="stroke-width: 2.5">
+                    <polyline points="18 15 12 9 6 15"/>
+                  </svg>
+                  Excellent
+                </div>
+              </div>
+
+              <div class="hero-stat-card">
+                <div class="stat-glow" style="background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);"></div>
+                <div class="stat-header">
+                  <span class="stat-label">Carbon Credits</span>
+                  <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%); box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="stat-value">
+                  <span class="number">125</span>
+                  <span class="suffix"> tCO2e</span>
+                </div>
+                <div class="stat-change neutral">$4,375 value</div>
+              </div>
+
+              <div class="hero-stat-card">
+                <div class="stat-glow" style="background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, transparent 70%);"></div>
+                <div class="stat-header">
+                  <span class="stat-label">Market Value</span>
+                  <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" class="icon" style="stroke-width: 2">
+                      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                      <polyline points="17 6 23 6 23 12"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="stat-value">
+                  <span class="number">$892K</span>
+                </div>
+                <div class="stat-change positive">
+                  <svg width="14" height="14" viewBox="0 0 24 24" class="icon" style="stroke-width: 2.5">
+                    <polyline points="18 15 12 9 6 15"/>
+                  </svg>
+                  +5.4%
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="main-grid">
+              <!-- Left Column -->
+              <div class="left-column">
+                <!-- AI Insights Card -->
+                <div class="floating-card">
+                  <div class="card-header">
+                    <div class="card-header-left">
+                      <div class="card-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+                          <path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3z"/>
+                        </svg>
+                      </div>
+                      <h3 class="card-title">AI Insights</h3>
+                    </div>
+                    <button class="animated-btn">
+                      View All
+                      <svg width="14" height="14" viewBox="0 0 24 24" class="icon" style="stroke-width: 2">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="card-content">
+                    <div class="insight-row high" style="animation-delay: 0s;">
+                      <div class="insight-dot"></div>
+                      <div class="insight-content">
+                        <div class="insight-header">
+                          <span class="insight-title">Weather Alert</span>
+                          <span class="insight-time">2h ago</span>
+                        </div>
+                        <p class="insight-desc">Heavy rain Wed-Thu. Move 98 head from Creek Flats to higher ground.</p>
+                      </div>
+                    </div>
+
+                    <div class="insight-row medium" style="animation-delay: 0.1s;">
+                      <div class="insight-dot"></div>
+                      <div class="insight-content">
+                        <div class="insight-header">
+                          <span class="insight-title">Sale Opportunity</span>
+                          <span class="insight-time">4h ago</span>
+                        </div>
+                        <p class="insight-desc">Market shows 8% higher returns selling 25 steers within 14 days.</p>
+                      </div>
+                    </div>
+
+                    <div class="insight-row medium" style="animation-delay: 0.2s;">
+                      <div class="insight-dot"></div>
+                      <div class="insight-content">
+                        <div class="insight-header">
+                          <span class="insight-title">Vaccination Due</span>
+                          <span class="insight-time">6h ago</span>
+                        </div>
+                        <p class="insight-desc">45 head approaching 7-in-1 booster schedule.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Paddock Overview Card -->
+                <div class="floating-card">
+                  <div class="card-header">
+                    <div class="card-header-left">
+                      <div class="card-icon" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+                          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                          <line x1="8" y1="2" x2="8" y2="18"/>
+                          <line x1="16" y1="6" x2="16" y2="22"/>
+                        </svg>
+                      </div>
+                      <h3 class="card-title">Paddock Overview</h3>
+                    </div>
+                    <button class="animated-btn">
+                      Open Map
+                      <svg width="14" height="14" viewBox="0 0 24 24" class="icon" style="stroke-width: 2">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="card-content">
+                    <div class="paddock-row" style="animation-delay: 0s;">
+                      <div class="paddock-dot active"></div>
+                      <span class="paddock-name">North Ridge</span>
+                      <span class="paddock-count">145</span>
+                      <div class="progress-bar">
+                        <div class="progress-fill normal" style="width: 81%;"></div>
+                      </div>
+                      <span class="paddock-util normal">81%</span>
+                    </div>
+
+                    <div class="paddock-row" style="animation-delay: 0.05s;">
+                      <div class="paddock-dot active"></div>
+                      <span class="paddock-name">Creek Flats</span>
+                      <span class="paddock-count">98</span>
+                      <div class="progress-bar">
+                        <div class="progress-fill warning" style="width: 82%;"></div>
+                      </div>
+                      <span class="paddock-util warning">82%</span>
+                    </div>
+
+                    <div class="paddock-row" style="animation-delay: 0.1s;">
+                      <div class="paddock-dot inactive"></div>
+                      <span class="paddock-name">South Hill</span>
+                      <span class="paddock-count">87</span>
+                      <div class="progress-bar">
+                        <div class="progress-fill warning" style="width: 87%;"></div>
+                      </div>
+                      <span class="paddock-util warning">87%</span>
+                    </div>
+
+                    <div class="paddock-row" style="animation-delay: 0.15s;">
+                      <div class="paddock-dot active"></div>
+                      <span class="paddock-name">Homestead</span>
+                      <span class="paddock-count">72</span>
+                      <div class="progress-bar">
+                        <div class="progress-fill warning" style="width: 90%;"></div>
+                      </div>
+                      <span class="paddock-util warning">90%</span>
+                    </div>
+
+                    <div class="paddock-row" style="animation-delay: 0.2s;">
+                      <div class="paddock-dot inactive"></div>
+                      <span class="paddock-name">Eastern Block</span>
+                      <span class="paddock-count">65</span>
+                      <div class="progress-bar">
+                        <div class="progress-fill normal" style="width: 72%;"></div>
+                      </div>
+                      <span class="paddock-util normal">72%</span>
+                    </div>
+
+                    <div class="paddock-row" style="animation-delay: 0.25s;">
+                      <div class="paddock-dot active"></div>
+                      <span class="paddock-name">Calf Yards</span>
+                      <span class="paddock-count">80</span>
+                      <div class="progress-bar">
+                        <div class="progress-fill normal" style="width: 80%;"></div>
+                      </div>
+                      <span class="paddock-util normal">80%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column -->
+              <div class="right-column">
+                <!-- Weather Card -->
+                <div class="floating-card">
+                  <div class="card-header">
+                    <div class="card-header-left">
+                      <div class="card-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+                          <circle cx="12" cy="12" r="5"/>
+                          <line x1="12" y1="1" x2="12" y2="3"/>
+                          <line x1="12" y1="21" x2="12" y2="23"/>
+                          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                          <line x1="1" y1="12" x2="3" y2="12"/>
+                          <line x1="21" y1="12" x2="23" y2="12"/>
+                          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                      </div>
+                      <h3 class="card-title">Weather Forecast</h3>
+                    </div>
+                  </div>
+                  <div class="card-content">
+                    <div class="weather-row today" style="animation-delay: 0s;">
+                      <span class="weather-day">Today</span>
+                      <svg width="24" height="24" viewBox="0 0 24 24" class="icon weather-icon sun">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                      </svg>
+                      <span class="weather-high">28&deg;</span>
+                      <span class="weather-low">14&deg;</span>
+                    </div>
+
+                    <div class="weather-row" style="animation-delay: 0.1s;">
+                      <span class="weather-day">Tue</span>
+                      <svg width="24" height="24" viewBox="0 0 24 24" class="icon weather-icon cloud">
+                        <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+                      </svg>
+                      <span class="weather-high">26&deg;</span>
+                      <span class="weather-low">13&deg;</span>
+                      <span class="weather-rain low">10%</span>
+                    </div>
+
+                    <div class="weather-row" style="animation-delay: 0.2s;">
+                      <span class="weather-day">Wed</span>
+                      <svg width="24" height="24" viewBox="0 0 24 24" class="icon weather-icon rain">
+                        <line x1="16" y1="13" x2="16" y2="21"/>
+                        <line x1="8" y1="13" x2="8" y2="21"/>
+                        <line x1="12" y1="15" x2="12" y2="23"/>
+                        <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/>
+                      </svg>
+                      <span class="weather-high">22&deg;</span>
+                      <span class="weather-low">12&deg;</span>
+                      <span class="weather-rain high">80%</span>
+                    </div>
+
+                    <div class="weather-row" style="animation-delay: 0.3s;">
+                      <span class="weather-day">Thu</span>
+                      <svg width="24" height="24" viewBox="0 0 24 24" class="icon weather-icon rain">
+                        <line x1="16" y1="13" x2="16" y2="21"/>
+                        <line x1="8" y1="13" x2="8" y2="21"/>
+                        <line x1="12" y1="15" x2="12" y2="23"/>
+                        <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/>
+                      </svg>
+                      <span class="weather-high">19&deg;</span>
+                      <span class="weather-low">11&deg;</span>
+                      <span class="weather-rain high">90%</span>
+                    </div>
+
+                    <div class="weather-row" style="animation-delay: 0.4s;">
+                      <span class="weather-day">Fri</span>
+                      <svg width="24" height="24" viewBox="0 0 24 24" class="icon weather-icon sun">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                      </svg>
+                      <span class="weather-high">24&deg;</span>
+                      <span class="weather-low">12&deg;</span>
+                      <span class="weather-rain low">5%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Blockchain Activity Card -->
+                <div class="floating-card">
+                  <div class="card-header">
+                    <div class="card-header-left">
+                      <div class="card-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                        </svg>
+                      </div>
+                      <h3 class="card-title">Blockchain Activity</h3>
+                    </div>
+                    <button class="animated-btn">
+                      View All
+                      <svg width="14" height="14" viewBox="0 0 24 24" class="icon" style="stroke-width: 2">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="card-content">
+                    <div class="tx-row" style="animation-delay: 0s;">
+                      <span class="tx-type movement">movement</span>
+                      <div class="tx-info">
+                        <div class="tx-desc">To Warrnambool Saleyards</div>
+                        <div class="tx-hash">0x8f3a...c721</div>
+                      </div>
+                      <div class="tx-status confirmed">
+                        <svg width="16" height="16" viewBox="0 0 24 24" class="icon" style="stroke-width: 2.5">
+                          <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div class="tx-row" style="animation-delay: 0.1s;">
+                      <span class="tx-type health">health</span>
+                      <div class="tx-info">
+                        <div class="tx-desc">Vaccination 7in1</div>
+                        <div class="tx-hash">0x2b7c...e892</div>
+                      </div>
+                      <div class="tx-status confirmed">
+                        <svg width="16" height="16" viewBox="0 0 24 24" class="icon" style="stroke-width: 2.5">
+                          <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div class="tx-row" style="animation-delay: 0.2s;">
+                      <span class="tx-type carbon">carbon</span>
+                      <div class="tx-info">
+                        <div class="tx-desc">Credit sale 125 tCO2e</div>
+                        <div class="tx-hash">0x1e8b...f456</div>
+                      </div>
+                      <div class="tx-status pending">
+                        <div class="tx-pending-dot"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Other Pages (Placeholders) -->
+        <div id="paddocks" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Paddock Map</h2>
+              <p class="page-subtitle">Virtual fencing and livestock distribution</p>
+            </div>
+            <button class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" class="icon" style="stroke-width: 2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Paddock
+            </button>
+          </div>
+          <div class="floating-card">
+            <div class="card-content" style="padding: 40px; text-align: center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" class="icon" style="color: var(--primary); margin: 0 auto 16px;">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                <line x1="8" y1="2" x2="8" y2="18"/>
+                <line x1="16" y1="6" x2="16" y2="22"/>
+              </svg>
+              <h3 style="font-size: 18px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px;">Interactive Map View</h3>
+              <p style="color: var(--gray-500);">Click on paddocks to view details, manage virtual fencing, and track livestock movement.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="livestock" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Livestock Management</h2>
+              <p class="page-subtitle">AI-powered health monitoring and predictions</p>
+            </div>
+            <div style="display: flex; gap: 12px;">
+              <button class="btn btn-outline">
+                <svg width="18" height="18" viewBox="0 0 24 24" class="icon">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                </svg>
+                Export
+              </button>
+              <button class="btn btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" class="icon" style="stroke-width: 2">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Add Animal
+              </button>
+            </div>
+          </div>
+          <div class="floating-card">
+            <div class="card-content" style="padding: 40px; text-align: center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" class="icon" style="color: var(--warning); margin: 0 auto 16px;">
+                <ellipse cx="12" cy="10" rx="7" ry="5"/>
+                <path d="M5 10v6c0 2.2 3.1 4 7 4s7-1.8 7-4v-6"/>
+                <path d="M5 7l-2-3M19 7l2-3"/>
+                <circle cx="9" cy="9" r="1" fill="currentColor"/>
+                <circle cx="15" cy="9" r="1" fill="currentColor"/>
+              </svg>
+              <h3 style="font-size: 18px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px;">Livestock Database</h3>
+              <p style="color: var(--gray-500);">View individual animal records, health scores, weight predictions, and breeding history.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="marketplace" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Marketplace</h2>
+              <p class="page-subtitle">Buy, sell, and source premium genetics</p>
+            </div>
+          </div>
+          <div class="floating-card">
+            <div class="card-content" style="padding: 40px; text-align: center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" class="icon" style="color: var(--pink); margin: 0 auto 16px;">
+                <path d="M3 9l1-4h16l1 4"/>
+                <path d="M3 9v11a1 1 0 001 1h16a1 1 0 001-1V9"/>
+                <path d="M9 21V12h6v9"/>
+              </svg>
+              <h3 style="font-size: 18px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px;">Livestock Marketplace</h3>
+              <p style="color: var(--gray-500);">Browse featured bulls, AI genetics recommendations, and current market prices.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="blockchain" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Blockchain Ledger</h2>
+              <p class="page-subtitle">Immutable traceability and provenance</p>
+            </div>
+          </div>
+          <div class="floating-card">
+            <div class="card-content" style="padding: 40px; text-align: center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" class="icon" style="color: var(--purple); margin: 0 auto 16px;">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <h3 style="font-size: 18px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px;">Blockchain Records</h3>
+              <p style="color: var(--gray-500);">View on-chain records, verified movements, health records, and carbon credits.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="carbon" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Carbon Management</h2>
+              <p class="page-subtitle">Track, reduce, and monetize your footprint</p>
+            </div>
+          </div>
+          <div class="floating-card">
+            <div class="card-content" style="padding: 40px; text-align: center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" class="icon" style="color: var(--accent); margin: 0 auto 16px;">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+              </svg>
+              <h3 style="font-size: 18px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px;">Carbon Dashboard</h3>
+              <p style="color: var(--gray-500);">Monitor emissions, track credits, and access carbon trading opportunities.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="ai" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">AI Assistant</h2>
+              <p class="page-subtitle">Ask questions, upload files, and get intelligent insights</p>
+            </div>
+          </div>
+          <div class="floating-card">
+            <div class="card-content" style="padding: 40px; text-align: center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" class="icon" style="color: var(--warning); margin: 0 auto 16px; animation: float 3s ease-in-out infinite;">
+                <path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3z"/>
+              </svg>
+              <h3 style="font-size: 18px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px;">AI-Powered Insights</h3>
+              <p style="color: var(--gray-500);">Generate reports, analyze weight trends, get market recommendations, and upload files for analysis.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Navigation functionality
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function() {
+        // Remove active class from all nav items
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+
+        // Add active class to clicked item
+        this.classList.add('active');
+
+        // Hide all pages
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+
+        // Show selected page
+        const pageId = this.dataset.page;
+        document.getElementById(pageId).classList.add('active');
+      });
+    });
+
+    // Animate numbers on load
+    function animateValue(element, start, end, duration) {
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = Math.round(eased * (end - start) + start);
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    // Animate stat numbers
+    window.addEventListener('load', () => {
+      const statNumbers = document.querySelectorAll('.stat-value .number');
+      statNumbers.forEach((num, i) => {
+        const text = num.textContent;
+        if (!text.includes('$')) {
+          const value = parseInt(text);
+          if (!isNaN(value)) {
+            num.textContent = '0';
+            setTimeout(() => {
+              animateValue(num, 0, value, 1000);
+            }, i * 100);
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
